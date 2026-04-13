@@ -13,16 +13,18 @@ app.get("/api/server", async (req, res) => {
     const state = await Gamedig.query({
       type: "cs16",
       host: SERVER_IP,
-      port: SERVER_PORT
+      port: SERVER_PORT,
+      socketTimeout: 5000,
+      maxAttempts: 1
     });
 
     res.json({
       online: true,
-      serverName: state.name,
-      map: state.map,
-      players: state.players.length,
-      maxPlayers: state.maxplayers,
-      playerList: state.players.map(p => p.name)
+      serverName: state.name || "Unknown",
+      map: state.map || "Unknown",
+      players: state.players?.length || 0,
+      maxPlayers: state.maxplayers || 32,
+      playerList: state.players?.map(p => p.name) || []
     });
 
   } catch (e) {
@@ -37,6 +39,7 @@ app.get("/api/server", async (req, res) => {
   }
 });
 
-app.listen(process.env.PORT || 3000, () => {
-  console.log("API running");
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log("API running on port " + PORT);
 });
